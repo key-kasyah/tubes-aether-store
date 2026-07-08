@@ -1,10 +1,20 @@
 <?php
+require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 
 $success = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // In a real app, send an email or save to DB here
-    $success = 'Thank you for reaching out. Our visionary team will get back to you shortly.';
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+
+    if ($name && $email && $message) {
+        $stmt = $db->prepare("INSERT INTO contacts (name, email, message) VALUES (?, ?, ?)");
+        $stmt->execute([$name, $email, $message]);
+        $success = 'Thank you for reaching out. Our visionary team will get back to you shortly.';
+    } else {
+        $error = 'Please fill out all fields.';
+    }
 }
 
 require __DIR__ . '/includes/header.php';
@@ -18,6 +28,9 @@ require __DIR__ . '/includes/header.php';
 
     <?php if ($success): ?>
         <div class="alert alert-success" style="text-align: center; margin-bottom: var(--space-card);"><?= htmlspecialchars($success) ?></div>
+    <?php endif; ?>
+    <?php if (!empty($error)): ?>
+        <div class="alert alert-error" style="text-align: center; margin-bottom: var(--space-card);"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
     <div class="card" style="padding: var(--space-card);">
